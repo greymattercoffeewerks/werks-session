@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const authMock = vi.hoisted(() => ({
@@ -62,7 +62,11 @@ afterEach(() => {
 
 /** The instructor pages are routes; move to one the way a person would, by its link. */
 const openInstructorTab = async (name: 'Overview' | 'Review' | 'Nights' | 'Dates') => {
-  fireEvent.click(await screen.findByRole('link', { name: new RegExp(`^${name}`) }));
+  const pattern = new RegExp(`^${name}`);
+  fireEvent.click(await screen.findByRole('link', { name: pattern }));
+  await waitFor(() => expect(screen.getByRole('link', { name: pattern })).toHaveAttribute('aria-current', 'page'), {
+    timeout: 3000,
+  });
 };
 
 describe('portal navigation and interest registration', () => {

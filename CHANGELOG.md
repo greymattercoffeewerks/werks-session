@@ -2,6 +2,20 @@
 
 All notable user-visible, operational, and security-impacting changes are recorded by completion date.
 
+## [2026-12-06]
+
+### Added
+
+- App Check is wired but off. Setting `VITE_APP_CHECK_SITE_KEY` makes the app fetch `firebase/app-check`, attach reCAPTCHA v3 tokens, and initialise before the first render; with no key the module is not downloaded at all (the build removes it), so the public bundle and behaviour are unchanged. A debug token is honoured only alongside the emulator flag. Enforcement stays a console action: register the web app in App Check, enforce Firestore (and later Authentication), then re-run the public read and browser checks. `README.md` and `docs/DECISIONS.md` record the steps.
+
+### Security
+
+- Cleared a critical `websocket-driver` advisory (eight advisories in one package, reached through `firebase` → `@firebase/database` → `faye-websocket`) in both the root and Functions lockfiles with non-breaking `npm audit fix` updates; the gate's `security:deps` job had started failing on it. No manifest version changed, and both `--omit=dev` audits now pass.
+
+### Operational
+
+- The router now subscribes to `popstate` during commit rather than in a passive effect. A click that landed in the gap between paint and effect could move the URL without updating the page — the flaky UI tests exposed it, and a slow device could hit it too.
+
 ## [2026-11-20]
 
 ### Changed

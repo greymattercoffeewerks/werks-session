@@ -1,5 +1,13 @@
 # Architecture Decisions
 
+## 2026-12-06: App Check is opt-in until the console has a site key
+
+The one public Firestore read (`public_schedule/current`) draws on the Spark daily allowance, and every signed-in path is reachable by anyone with the config, so App Check is the right protection for a project without Cloud Functions. It cannot be turned on from the repository: the app must be registered in Firebase Console with a reCAPTCHA v3 site key, and enforcement is a console setting per service.
+
+The client therefore reads `VITE_APP_CHECK_SITE_KEY`, and only when a key is present does it `import('firebase/app-check')` and initialise with `ReCaptchaV3Provider`. The dynamic import keeps the SDK out of the public bundle while the feature is off, so visitors pay nothing for a capability that is not enforcing anything. Boot awaits the registration before the first render, which closes the window where the public schedule read starts before App Check is registered; it does not guarantee a token on that first request, because the token exchange is asynchronous, so enforcement rejects a request without a token rather than delaying it. A wrong key must not blank the page, so initialisation failures are swallowed; App Check is abuse deterrence and Rules remain the authority.
+
+Local runs and the browser suite use a debug token, honoured only in a dev build that also sets `VITE_FIREBASE_EMULATORS=true`, which production builds never set and the live smoke check already guards. Until enforcement is switched on in the console (after watching App Check's metrics), this change only registers the provider; the decision that follows is when to enforce Firestore and later Authentication, accepting that visitors who block reCAPTCHA lose the public read, and re-running the public read and browser checks afterwards.
+
 ## 2026-11-20: Practice weeks get one document each
 
 Practice held all four weeks in a `weeks` map on `sessions/{sessionId}/challenges/{learnerUid}`. The instructor queue therefore had to read every learner's challenge document — drafts included — and filter in the browser. Rewriting one week meant rewriting the whole map, so the Rules diffed four weeks on every write, and the review page had no way to page.
