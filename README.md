@@ -21,6 +21,12 @@ The live MVP runs on Firebase Spark. The public site is hosted on Firebase Hosti
 
 The public Spark launch does not require Firebase browser configuration. Do not deploy Functions from this repository while the project remains on Spark.
 
+## App Check (optional)
+
+App Check is wired but off until you register the web app in Firebase Console → App Check with reCAPTCHA v3 and copy the site key into `VITE_APP_CHECK_SITE_KEY`. With no key the App Check SDK is never downloaded and the app behaves exactly as before. With a key, `src/main.tsx` loads the module and registers App Check before the first render; registration is synchronous but the token exchange is not, so once enforcement is on a request without a token is rejected rather than delayed.
+
+App Check is abuse deterrence, not authorization: Firestore Rules stay the boundary. Before enforcing, watch App Check's metrics for a few days, then enforce Firestore (and Authentication once sign-in traffic matters) and re-run the public dates read and the browser suite. Visitors who block reCAPTCHA will lose the public read once enforcement is on. For local runs against the emulators, set `VITE_APP_CHECK_DEBUG_TOKEN`; it is honoured only in a dev build that also has `VITE_FIREBASE_EMULATORS=true`, which production builds never set. The site key is a public identifier, not a secret, but it stays in `.env` so each project can use its own.
+
 ## Spark operating model
 
 1. A visitor sends an enquiry from the public site.

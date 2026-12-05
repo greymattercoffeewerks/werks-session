@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 /**
  * A deliberately small history-based router. The site has a handful of routes, so a
@@ -16,7 +16,9 @@ export function navigate(path: string, options: { replace?: boolean } = {}): voi
 
 export function usePathname(): string {
   const [path, setPath] = useState(() => (typeof window === 'undefined' ? '/' : window.location.pathname));
-  useEffect(() => {
+  // Subscribe during commit, not in a passive effect: a click that lands in the gap
+  // between paint and effect would otherwise move the URL without updating the page.
+  useLayoutEffect(() => {
     const update = () => setPath(window.location.pathname);
     window.addEventListener('popstate', update);
     return () => window.removeEventListener('popstate', update);
