@@ -264,6 +264,19 @@ describe('portal navigation and interest registration', () => {
   const waitingSession = { id: 'brew101-01', title: 'Manual Brew Foundations', offeringId: 'brew101' };
   const waitingReviews = [{ sessionId: 'brew101-01', learnerUid: 'learner-uid', weekId: 'week1', week: submittedWeek }];
 
+  it('reports a failed queue instead of saying nothing is waiting', async () => {
+    signInAsInstructor({ reviewFailed: true });
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Learner access' }));
+
+    expect(await screen.findByRole('heading', { name: 'What needs you now.' })).toBeInTheDocument();
+    expect(screen.getByText('Could not load the queue.')).toBeInTheDocument();
+
+    await openInstructorTab('Review');
+    expect(await screen.findByRole('heading', { name: 'We could not load the waiting weeks.' })).toBeInTheDocument();
+  });
+
   it('opens the review page directly from a deep link', async () => {
     window.history.replaceState({}, '', '/instructor/review');
     signInAsInstructor({ sessions: [waitingSession], reviews: waitingReviews });
@@ -519,6 +532,8 @@ describe('portal navigation and interest registration', () => {
     historyCursor: null;
     reviewHasMore: boolean;
     historyHasMore: boolean;
+    reviewFailed: boolean;
+    historyFailed: boolean;
   };
 
   const assignedAccess = (options: Partial<AssignedAccess> = {}): AssignedAccess => ({
@@ -530,6 +545,8 @@ describe('portal navigation and interest registration', () => {
     historyCursor: null,
     reviewHasMore: false,
     historyHasMore: false,
+    reviewFailed: false,
+    historyFailed: false,
     ...options,
   });
 
