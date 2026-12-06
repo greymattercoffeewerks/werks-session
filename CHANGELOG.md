@@ -14,6 +14,7 @@ All notable user-visible, operational, and security-impacting changes are record
 
 ### Operational
 
+- Released the per-session review queue on 2026-12-06 from merged `main` (`eab4649`) with `firebase deploy --only hosting`; no Rules or index change. The live site serves entry `index-BlxG00QR.js` and the smoke check passes 15/15.
 - The router now subscribes to `popstate` during commit rather than in a passive effect. A click that landed in the gap between paint and effect could move the URL without updating the page — the flaky UI tests exposed it, and a slow device could hit it too.
 
 ## [2026-11-20]
