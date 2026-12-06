@@ -136,7 +136,11 @@ export function InstructorShell({
       </nav>
 
       {section === 'overview' && (
-        <Overview waiting={`${waiting}${access.reviewHasMore ? '+' : ''}`} cuppingSessions={cuppingSessions.length} />
+        <Overview
+          waiting={`${waiting}${access.reviewHasMore ? '+' : ''}`}
+          reviewFailed={access.reviewFailed}
+          cuppingSessions={cuppingSessions.length}
+        />
       )}
       <div hidden={section !== 'review'}>
         {opened.has('review') && (
@@ -201,8 +205,21 @@ export function InstructorShell({
   );
 }
 
-function Overview({ waiting, cuppingSessions }: { waiting: string; cuppingSessions: number }) {
+function Overview({
+  waiting,
+  reviewFailed,
+  cuppingSessions,
+}: {
+  waiting: string;
+  reviewFailed: boolean;
+  cuppingSessions: number;
+}) {
   const nothingWaiting = waiting === '0';
+  const reviewHeadline = reviewFailed
+    ? 'Could not load the queue.'
+    : nothingWaiting
+      ? 'No weeks are waiting.'
+      : `${waiting} ${waiting === '1' ? 'week is' : 'weeks are'} waiting.`;
   return (
     <section className="inbox" aria-labelledby="inbox-heading">
       <h2 id="inbox-heading" className="visually-hidden">
@@ -211,15 +228,13 @@ function Overview({ waiting, cuppingSessions }: { waiting: string; cuppingSessio
       <div className="inbox-grid">
         <article className="panel inbox-card">
           <p className="eyebrow">Review</p>
-          <h3>
-            {nothingWaiting
-              ? 'No weeks are waiting.'
-              : `${waiting} ${waiting === '1' ? 'week is' : 'weeks are'} waiting.`}
-          </h3>
+          <h3>{reviewHeadline}</h3>
           <p>
-            {nothingWaiting
-              ? 'A learner’s submitted week appears here for feedback.'
-              : 'Approve or return each one with a note the learner keeps.'}
+            {reviewFailed
+              ? 'Reload the page to try again. Nights and dates are unaffected.'
+              : nothingWaiting
+                ? 'A learner’s submitted week appears here for feedback.'
+                : 'Approve or return each one with a note the learner keeps.'}
           </p>
           <RouteLink
             to="/instructor/review"
@@ -321,8 +336,12 @@ function ReviewPanel({
     <div className="review-panel">
       {access.reviews.length === 0 ? (
         <section className="panel review-empty" aria-live="polite">
-          <h2>No submitted weeks are waiting.</h2>
-          <p>New Brew 101 practice submissions will appear here only for sessions assigned to you.</p>
+          <h2>{access.reviewFailed ? 'We could not load the waiting weeks.' : 'No submitted weeks are waiting.'}</h2>
+          <p>
+            {access.reviewFailed
+              ? 'Reload the page to try again. Nights and dates are unaffected.'
+              : 'New Brew 101 practice submissions will appear here only for sessions assigned to you.'}
+          </p>
         </section>
       ) : (
         [...grouped.entries()].map(([sessionId, reviews]) => (
@@ -419,7 +438,11 @@ function ReviewPanel({
           <p>Decisions you have already made, newest first.</p>
         </div>
         {access.history.length === 0 ? (
-          <p className="review-empty">Nothing has been reviewed yet.</p>
+          <p className="review-empty">
+            {access.historyFailed
+              ? 'We could not load the review history. Reload the page to try again.'
+              : 'Nothing has been reviewed yet.'}
+          </p>
         ) : (
           <ul className="review-history-list">
             {access.history.map((entry: InstructorHistoryEntry) => (

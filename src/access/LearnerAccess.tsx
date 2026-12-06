@@ -140,8 +140,6 @@ function LearnerAccess() {
         );
       }
 
-      const sessionIds = instructorAccess.sessions.map((session) => session.id);
-
       const applyReview = (outcome: ReviewOutcome) => {
         setInstructorAccess((current) => {
           if (current?.state !== 'assigned') return current;
@@ -173,7 +171,7 @@ function LearnerAccess() {
         setLoadingMore('reviews');
         setMoreError('');
         try {
-          const page = await fetchMoreReviews(sessionIds, instructorAccess.reviewCursor);
+          const page = await fetchMoreReviews(instructorAccess.reviewCursor);
           setInstructorAccess((current) =>
             current?.state === 'assigned'
               ? {
@@ -196,7 +194,7 @@ function LearnerAccess() {
         setLoadingMore('history');
         setMoreError('');
         try {
-          const page = await fetchMoreHistory(sessionIds, instructorAccess.historyCursor);
+          const page = await fetchMoreHistory(instructorAccess.historyCursor);
           setInstructorAccess((current) =>
             current?.state === 'assigned'
               ? {
