@@ -2,6 +2,17 @@
 
 All notable user-visible, operational, and security-impacting changes are recorded by completion date.
 
+## [2026-12-09]
+
+### Changed
+
+- Moved to Vite 8 (Rolldown), Vitest 5, and `@vitejs/plugin-react` 6 as one set; they cannot move independently because of peer ranges. The build got smaller: the entry chunk falls from 756.92 kB to 657.70 kB (209.33 to 201.80 kB gzipped) and the signed-in lazy chunk from 168.10 kB to 127.80 kB. `vite.config.ts` and `vitest.config.ts` became `.mts` so Vite 8's config loader treats them as ESM, and the browser suite's dev server moved to port 4174 because 4173 is often taken by other local projects.
+
+### Operational
+
+- Recalibrated the branch floor for Vitest 5's v8 provider, which counts branches more strictly. `coverage.include` stays `src/**/*.{ts,tsx}`, so every module remains measured; the floors are statements 80, branches 84, functions 65, lines 80 against a measured 85.94 / 84.04 / 86.70 / 86.70. Added 31 unit tests in the same change — practice (`practice.ts`, previously exercised only through mocked UI tests), learner access, Google auth error mapping, and the instructor shell's queue/history states — so the previously mocked modules are executed rather than skipped.
+- Vite 8 defaults `build.target` to baseline-widely-available (Chrome/Edge 107, Firefox 104, Safari 16) instead of Vite 5's `modules` target, so the supported browser floor is newer. No application code changed. The live smoke check now also accepts the backtick-quoted lazy import Rolldown emits, and the secret/gated scans cover `.mts` and `.cjs` files.
+
 ## [2026-12-06]
 
 ### Added

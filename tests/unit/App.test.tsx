@@ -57,6 +57,10 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.clearAllMocks();
+  // Night stubs are overridden per test; reset them to their defaults so one test's stored
+  // record (for example another host's read-only night) cannot leak into the next.
+  nightMock.loadNightRecord.mockReset().mockResolvedValue(null);
+  nightMock.saveNightRecord.mockReset().mockResolvedValue(undefined);
   window.history.replaceState({}, '', '/');
 });
 
