@@ -5,7 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
  * The emulators are started by `npm run test:e2e` (firebase emulators:exec), which
  * wraps this config; the dev server is started here.
  */
-const port = 4173;
+// 4173 is commonly taken by other local Vite projects; keep a free port for this suite.
+const port = 4174;
 
 export default defineConfig({
   testDir: 'tests/e2e',

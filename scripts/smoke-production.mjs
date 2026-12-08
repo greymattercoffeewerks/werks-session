@@ -54,8 +54,9 @@ if (!entryPath || !stylePath) {
     leaked.join(', '),
   );
 
-  // Vite emits the dynamic import relative to the entry ("../assets/..." or "./LearnerAccess-...js").
-  const lazySpecifier = entry.text.match(/["']([^"']*LearnerAccess-[\w-]+\.js)["']/)?.[1];
+  // Vite emits the dynamic import relative to the entry ("../assets/..." or "./LearnerAccess-...js");
+  // Rolldown (Vite 8) quotes it with backticks, so all three quote styles are accepted.
+  const lazySpecifier = entry.text.match(/["'`]([^"'`]*LearnerAccess-[\w-]+\.js)["'`]/)?.[1];
   let lazyText = '';
   if (!lazySpecifier) {
     record('entry chunk references the lazy signed-in chunk', false);

@@ -61,7 +61,7 @@ const markers = existsSync(markerFile)
   : [];
 const markerHits = [];
 if (markers.length > 0) {
-  const textFile = /\.(md|ts|tsx|js|mjs|cjs|json|css|html|yml|yaml|txt)$/i;
+  const textFile = /\.(md|ts|tsx|mts|js|mjs|cjs|json|css|html|yml|yaml|txt)$/i;
   const scan = (path) => {
     let content;
     try {

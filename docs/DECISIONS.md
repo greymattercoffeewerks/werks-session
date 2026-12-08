@@ -1,5 +1,13 @@
 # Architecture Decisions
 
+## 2026-12-09: Vite 8, Vitest 5, and plugin-react 6 move together
+
+The three cannot be upgraded separately: `@vitejs/plugin-react` 6 requires Vite 8, Vitest 5 requires Vite 6 or newer, and the old plugin required Vite 5. Dependabot's Vite/Vitest bump failed `npm ci` for exactly that reason, so the upgrade is one reviewed change rather than a lockfile bump.
+
+Vite 8 builds on Rolldown, and the production bundle is materially smaller for no code change: the entry chunk drops from 756.92 kB to 657.70 kB and the signed-in lazy chunk from 168.10 kB to 127.80 kB, with the same public/signed-in split verified by `check:public-bundle`. No application code changed for the upgrade.
+
+Two consequences are deliberate. `vite.config.ts` and `vitest.config.ts` became `.mts`, because Vite 8's native config loader otherwise loads them as CommonJS and warns; the TypeScript and ESLint include lists were updated to match. Vitest 5's v8 provider counts branches more strictly, and `coverage.include` stays `src/**/*.{ts,tsx}` so a new untested module still fails the floor; 31 unit tests were added in the same change (practice, learner access, Google auth, instructor shell) so modules the UI tests mock are executed directly. The floors are statements 80, branches 84, functions 65, lines 80 against 85.94 / 84.04 / 86.70 / 86.70. Vite 8 also defaults `build.target` to baseline-widely-available (Chrome/Edge 107, Firefox 104, Safari 16), a narrower browser floor than Vite 5's `modules` target. The browser suite's dev server moved to port 4174 because 4173 is commonly held by other local Vite projects.
+
 ## 2026-12-06: App Check is opt-in until the console has a site key
 
 The one public Firestore read (`public_schedule/current`) draws on the Spark daily allowance, and every signed-in path is reachable by anyone with the config, so App Check is the right protection for a project without Cloud Functions. It cannot be turned on from the repository: the app must be registered in Firebase Console with a reCAPTCHA v3 site key, and enforcement is a console setting per service.
