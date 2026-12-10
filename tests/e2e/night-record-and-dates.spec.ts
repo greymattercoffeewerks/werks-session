@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { Timestamp, doc, setDoc } from 'firebase/firestore';
 import { createTestEnvironment, currentUid, reopenAccess, seed, seedInstructor, signInWithGoogle } from './support/app';
@@ -76,8 +77,14 @@ test('an instructor publishes a date and it appears on the public page', async (
 
   await page.getByRole('link', { name: 'Sessions', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Next tables.' })).toBeVisible();
-  await expect(page.getByText('E2E Range Night')).toBeVisible();
+  // The most imminent table is promoted into the hero, and also stays in the full list.
+  await expect(page.getByRole('region', { name: 'The next table', exact: true })).toContainText('E2E Range Night');
+  const dates = page.getByRole('region', { name: 'Next tables.' });
+  await expect(dates.getByText('E2E Range Night')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Ask about this date →' })).toBeVisible();
+  // The promoted hero card is a different DOM from the empty state, so it gets its own check.
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map((violation) => `${violation.id}: ${violation.help}`)).toEqual([]);
 
   await environment.cleanup();
 });

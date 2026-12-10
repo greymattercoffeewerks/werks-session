@@ -5,6 +5,8 @@ export const offerings: Offering[] = [
     id: 'cupping',
     eyebrow: 'Community tasting',
     title: 'Public Cupping',
+    audience: 'For the curious drinker. No kit, no experience needed.',
+    entryPoint: true,
     description:
       'A relaxed blind tasting table for curious coffee drinkers. Taste four coffees side by side, notice what changes, and use the words that already make sense to you.',
     format: '90 minutes · Noice after hours',
@@ -31,6 +33,7 @@ export const offerings: Offering[] = [
     id: 'brew101',
     eyebrow: 'Hands-on foundations',
     title: 'Brew 101',
+    audience: 'For the home brewer who wants the same cup twice.',
     description:
       'A practical manual-brew session for people who want to make better coffee at home—without chasing a perfect recipe. Compare cups, understand what changed, and leave with a method you can repeat.',
     format: '3.5 hours · Noice after hours',
@@ -46,6 +49,7 @@ export const offerings: Offering[] = [
     id: 'barista101',
     eyebrow: 'Hands-on espresso',
     title: 'Barista 101',
+    audience: 'For anyone behind a machine, at home or on a bar.',
     description:
       'A four-hour, taste-led introduction to espresso, milk, and a clean bar. Pull, taste, correct, and serve one drink, and reset the station for the next person. A Grey Matter original, not an SCA-certified course, and not a promise of job readiness.',
     format: '4 hours · venue confirmed on booking',

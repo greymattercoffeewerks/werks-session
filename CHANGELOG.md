@@ -2,6 +2,20 @@
 
 All notable user-visible, operational, and security-impacting changes are recorded by completion date.
 
+## [2026-12-10]
+
+### Changed
+
+- The public page leads with the next table when a date is published. The hero's right-hand poster gives way to a card carrying the date, the offering, the existing status label ("Few seats left" and so on, never a seat count), time, venue, price, table size, one "Ask about this table" email link, and a link to the full list; the poster and its quote return when nothing is upcoming. A three-item "what to expect" strip sits under the hero, each offer card now states who it is built for (with Public Cupping marked "start here"), and the enquiry section spells out what happens after an email is sent, including that the page takes no payment and holds nothing until a written confirmation. When no date is published, the empty state explains how dates are set, offers a mailto interest list, and states that asking holds nothing and reserves nothing.
+
+### Accessibility
+
+- The small-screen header no longer uses 11px navigation targets. At 760px and below it becomes one 44px disclosure button with 56px rows that close on Escape (returning focus to the button) or on a press outside; navigation items are 44px tall at every width. The mobile hero is trimmed so the next table's primary action sits inside the first screen at 390x844, and the populated hero passes an axe scan of its own.
+
+### Operational
+
+- On branch `feature/public-redesign`, built in a separate worktree; not merged and not deployed. No Firestore, Rules, index, or Functions change: the card reads the existing public `public_schedule/current` document.
+
 ## [2026-12-09]
 
 ### Changed

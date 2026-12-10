@@ -61,6 +61,13 @@ a:focus-visible {
   outline: var(--gm-border-ink);
   outline-offset: var(--gm-space-1);
 }
+/* Charcoal on charcoal is invisible: the dark bands need a cream ring. */
+.hero a:focus-visible,
+.hero button:focus-visible,
+.dates-section a:focus-visible,
+.dates-section button:focus-visible {
+  outline-color: var(--gm-cream);
+}
 .app-shell {
   min-height: 100vh;
   overflow: hidden;
@@ -185,6 +192,7 @@ h3 {
   font-weight: var(--gm-w-bold);
   justify-content: center;
   letter-spacing: var(--gm-track-label);
+  min-height: 44px;
   padding: var(--gm-space-3) var(--gm-space-6);
   text-transform: uppercase;
   transition:
@@ -1594,12 +1602,7 @@ footer {
   margin: 0;
   padding: 0;
 }
-.dates-empty {
-  color: var(--gm-cream-3);
-  line-height: var(--gm-leading-body);
-  margin: 0;
-  max-width: 54ch;
-}
+
 .dates-section .section-heading {
   margin-bottom: var(--gm-space-8);
 }
@@ -1976,4 +1979,382 @@ footer {
 }
 .review-decision.returned {
   color: var(--text-muted);
+}
+
+/* ---------- public page: next table, trust, offer choice, useful empty state ---------- */
+
+.nav-toggle {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--gm-charcoal);
+  color: var(--gm-charcoal);
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+}
+.nav-toggle-bar {
+  background: currentColor;
+  display: block;
+  height: 1.5px;
+  width: 18px;
+}
+.primary-nav a,
+.primary-nav button {
+  align-items: center;
+  display: inline-flex;
+  min-height: 44px;
+}
+.primary-nav a {
+  text-decoration: none;
+}
+
+.hero-next {
+  align-self: center;
+  background: var(--gm-cream);
+  border: var(--gm-border-hair);
+  border-top: var(--gm-border-ink);
+  color: var(--text-body);
+  display: grid;
+  font: var(--font-body);
+  gap: var(--gm-space-5);
+  justify-self: end;
+  padding: var(--gm-space-6);
+  width: min(100%, calc(var(--gm-space-32) * 3.4));
+}
+.hero-next-top {
+  align-items: center;
+  display: flex;
+  gap: var(--gm-space-3);
+  justify-content: space-between;
+}
+.hero-next-top .eyebrow {
+  margin: 0;
+}
+.hero-next-body {
+  align-items: start;
+  display: grid;
+  gap: var(--gm-space-5);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.hero-next-when {
+  align-items: center;
+  border-right: var(--gm-border-hair);
+  display: grid;
+  gap: var(--gm-space-1);
+  justify-items: center;
+  padding-right: var(--gm-space-5);
+  text-align: center;
+}
+.hero-next-when strong {
+  font-family: var(--gm-font-display);
+  font-size: var(--gm-text-3xl);
+  font-weight: var(--gm-w-black);
+  line-height: 1;
+}
+.hero-next-when span {
+  color: var(--text-muted);
+  font: var(--font-label);
+  text-transform: uppercase;
+}
+.hero-next-title {
+  color: var(--gm-charcoal);
+  font-size: var(--gm-text-lg);
+  font-weight: var(--gm-w-bold);
+  line-height: var(--gm-leading-snug);
+  margin: 0 0 var(--gm-space-2);
+  text-transform: uppercase;
+}
+.hero-next-main .eyebrow {
+  color: var(--gm-teal-deep);
+  margin: 0 0 var(--gm-space-2);
+}
+.hero-next-meta {
+  margin: 0;
+}
+.hero-next-meta + .hero-next-meta {
+  margin-top: var(--gm-space-1);
+}
+.hero-next-note {
+  color: var(--text-muted);
+  margin: 0;
+}
+.hero-next-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gm-space-4);
+  justify-content: space-between;
+}
+.hero-next-actions .button {
+  flex: 1 1 auto;
+  min-height: 48px;
+}
+.hero-next-actions .hero-link {
+  align-items: center;
+  display: inline-flex;
+  min-height: 44px;
+}
+.hero-next .button.primary {
+  background: var(--gm-charcoal);
+  color: var(--gm-cream);
+}
+.hero-next .button.primary:hover {
+  background: var(--gm-black);
+  color: var(--gm-cream);
+}
+.hero-next-fine {
+  border-top: var(--gm-border-hair);
+  color: var(--text-muted);
+  font-size: var(--gm-text-xs);
+  line-height: var(--gm-leading-body);
+  margin: 0;
+  padding-top: var(--gm-space-3);
+}
+
+.trust-strip {
+  border-bottom: var(--gm-border-hair);
+  margin: auto;
+  max-width: var(--gm-container);
+  padding: clamp(var(--gm-space-6), 4vw, var(--gm-space-10)) clamp(var(--gm-gutter), 7vw, var(--gm-space-24));
+}
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.trust-grid > div {
+  padding-right: var(--gm-space-6);
+}
+.trust-grid > div + div {
+  border-left: var(--gm-border-hair);
+  padding-left: var(--gm-space-6);
+}
+.trust-grid dt {
+  font-family: var(--gm-font-display);
+  font-size: var(--gm-text-sm);
+  font-weight: var(--gm-w-bold);
+  letter-spacing: var(--gm-track-shout);
+  margin-bottom: var(--gm-space-2);
+  text-transform: uppercase;
+}
+.trust-grid dd {
+  font-size: var(--gm-text-sm);
+  line-height: var(--gm-leading-body);
+  margin: 0;
+  max-width: 36ch;
+}
+
+.offering-top {
+  align-items: center;
+  display: flex;
+  gap: var(--gm-space-3);
+  justify-content: space-between;
+  min-height: var(--gm-space-6);
+}
+.offering-top .eyebrow {
+  margin: 0;
+}
+.offering-entry-badge {
+  background: var(--gm-charcoal);
+  color: var(--gm-cream);
+  font: var(--font-label);
+  padding: var(--gm-space-1) var(--gm-space-2);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.offering-entry {
+  border-top-width: 3px;
+}
+.offering-audience {
+  color: var(--gm-charcoal);
+  font-weight: 600;
+  margin: var(--gm-space-2) 0 var(--gm-space-3);
+}
+
+.dates-empty {
+  border: 1px solid var(--gm-grey);
+  color: var(--gm-cream-3);
+  display: grid;
+  gap: var(--gm-space-4);
+  line-height: var(--gm-leading-body);
+  margin: 0;
+  max-width: 78ch;
+  padding: var(--gm-space-8);
+}
+.dates-empty p {
+  margin: 0;
+}
+.dates-empty-lead {
+  color: var(--gm-cream);
+  font-family: var(--gm-font-display);
+  font-size: var(--gm-text-xl);
+  font-weight: var(--gm-w-bold);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.dates-empty .button {
+  justify-self: start;
+}
+.dates-empty .button.secondary {
+  box-shadow: inset 0 0 0 1px var(--gm-cream);
+  color: var(--gm-cream);
+}
+.dates-empty .button.secondary:hover {
+  background: var(--gm-cream);
+  color: var(--gm-charcoal);
+}
+
+.enquiry-steps {
+  border-top: var(--gm-border-hair);
+  counter-reset: enquiry-step;
+  list-style: none;
+  margin: var(--gm-space-6) 0 0;
+  padding: 0;
+}
+.enquiry-steps li {
+  border-bottom: var(--gm-border-hair);
+  counter-increment: enquiry-step;
+  display: grid;
+  gap: var(--gm-space-4);
+  grid-template-columns: var(--gm-space-8) minmax(0, 1fr);
+  padding: var(--gm-space-4) 0;
+}
+.enquiry-steps li::before {
+  color: var(--text-muted);
+  content: '0' counter(enquiry-step);
+  font-family: var(--gm-font-display);
+  font-weight: var(--gm-w-bold);
+}
+.enquiry-steps strong {
+  display: block;
+  font-family: var(--gm-font-display);
+  text-transform: uppercase;
+}
+.enquiry-steps p {
+  font-size: var(--gm-text-sm);
+  margin: var(--gm-space-1) 0 0;
+}
+.enquiry-note {
+  color: var(--text-body);
+  font-size: var(--gm-text-sm);
+  margin: var(--gm-space-6) 0 0;
+}
+
+/* The primary action on a cream page has to read as a button, not as a cream block. */
+.interest-form .button.primary {
+  background: var(--gm-charcoal);
+  color: var(--gm-cream);
+  min-height: 48px;
+}
+.interest-form .button.primary:hover {
+  background: var(--gm-black);
+  color: var(--gm-cream);
+}
+
+@media (max-width: 760px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+  .primary-nav {
+    display: none;
+  }
+  .primary-nav.open {
+    background: var(--gm-cream);
+    border-bottom: var(--gm-border-hair);
+    border-top: var(--gm-border-hair);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    left: 0;
+    max-width: none;
+    padding: 0 clamp(var(--gm-space-5), 4vw, var(--gm-space-16));
+    position: absolute;
+    right: 0;
+    top: 100%;
+    width: auto;
+    z-index: 1;
+  }
+  .primary-nav.open a,
+  .primary-nav.open button {
+    border-radius: 0;
+    border-top: var(--gm-border-hair);
+    font-family: var(--gm-font-display);
+    font-size: var(--gm-text-sm);
+    font-weight: var(--gm-w-bold);
+    justify-content: flex-start;
+    letter-spacing: var(--gm-track-label);
+    min-height: 56px;
+    padding: 0;
+    text-align: left;
+    text-transform: uppercase;
+    width: 100%;
+  }
+  .primary-nav.open > :first-child {
+    border-top: 0;
+  }
+  .hero {
+    min-height: auto;
+    padding: var(--gm-space-6) var(--gm-gutter) var(--gm-space-8);
+  }
+  .hero h1 {
+    font-size: clamp(var(--gm-text-2xl), 11.5vw, var(--gm-text-3xl));
+  }
+  .hero-next {
+    gap: var(--gm-space-4);
+    justify-self: stretch;
+    padding: var(--gm-space-4);
+    width: 100%;
+  }
+  /* Both hero panels reserve the same height, so swapping the poster for a published table
+     (or back, if the dates read fails) does not move the page under the reader. */
+  .hero-visual,
+  .hero-next {
+    min-height: calc(var(--gm-space-32) * 2.8);
+  }
+  .hero-next-body {
+    gap: var(--gm-space-3);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-next-when {
+    align-items: baseline;
+    border-bottom: var(--gm-border-hair);
+    border-right: 0;
+    display: flex;
+    gap: var(--gm-space-2);
+    justify-items: start;
+    padding: 0 0 var(--gm-space-3);
+    text-align: left;
+  }
+  .hero-next-when strong {
+    font-size: var(--gm-text-2xl);
+  }
+  .hero-next-fine {
+    padding-top: var(--gm-space-2);
+  }
+  .hero-next-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--gm-space-2);
+  }
+  .hero-next-actions .hero-link {
+    align-self: flex-start;
+  }
+  .trust-grid {
+    grid-template-columns: 1fr;
+  }
+  .trust-grid > div {
+    padding: var(--gm-space-4) 0;
+  }
+  .trust-grid > div + div {
+    border-left: 0;
+    border-top: var(--gm-border-hair);
+    padding-left: 0;
+  }
+  .dates-empty {
+    gap: var(--gm-space-3);
+    padding: var(--gm-space-5);
+  }
 }
