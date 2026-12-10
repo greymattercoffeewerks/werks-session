@@ -83,6 +83,29 @@ describe('portal navigation and interest registration', () => {
     expect(screen.queryByRole('button', { name: 'Manage' })).not.toBeInTheDocument();
   });
 
+  it('turns the small-screen navigation into one disclosure with a large target', () => {
+    render(<App />);
+    const toggle = screen.getByRole('button', { name: 'Open menu' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveAttribute('aria-controls', 'primary-nav');
+
+    fireEvent.click(toggle);
+    expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Sessions' }));
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false');
+
+    // Closing while focus is inside the panel must not drop focus on the body.
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    screen.getByRole('link', { name: 'Learner access' }).focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveFocus();
+  });
+
   it('shows a public evening teaser on Public Cupping only, without the learner-only guide detail', () => {
     const app = render(<App />);
     const teasers = app.container.querySelectorAll('details.offering-teaser');
@@ -937,6 +960,75 @@ describe('portal navigation and interest registration', () => {
     expect(within(cards[2]).getByRole('link', { name: 'Ask about this date →' })).toHaveAttribute(
       'href',
       expect.stringContaining(encodeURIComponent('Ask about Origins Night')),
+    );
+  });
+
+  it('marks the entry table and states who each offer is for', () => {
+    render(<App />);
+    const cupping = screen.getByRole('heading', { name: 'Public Cupping' }).closest('article')!;
+    const brew = screen.getByRole('heading', { name: 'Brew 101' }).closest('article')!;
+    const barista = screen.getByRole('heading', { name: 'Barista 101' }).closest('article')!;
+
+    expect(within(cupping).getByText('Start here')).toBeInTheDocument();
+    expect(within(cupping).getByText('For the curious drinker. No kit, no experience needed.')).toBeInTheDocument();
+    expect(within(brew).queryByText('Start here')).not.toBeInTheDocument();
+    expect(within(brew).getByText('For the home brewer who wants the same cup twice.')).toBeInTheDocument();
+    expect(within(barista).getByText('For anyone behind a machine, at home or on a bar.')).toBeInTheDocument();
+
+    // The two 101s must not describe the same participant: that was the real choice failure.
+    expect(within(brew).queryByText('For anyone behind a machine, at home or on a bar.')).not.toBeInTheDocument();
+  });
+
+  it('sets expectations beside the hero', () => {
+    render(<App />);
+    const strip = screen.getByRole('region', { name: 'What to expect' });
+    expect(within(strip).getByText('Small on purpose')).toBeInTheDocument();
+    expect(within(strip).getByText('A person answers')).toBeInTheDocument();
+    expect(within(strip).getByText('Nothing to bring')).toBeInTheDocument();
+    // Term/description pairs, not a heading structure that would skip a level.
+    expect(within(strip).getAllByRole('term')).toHaveLength(3);
+  });
+
+  it('promotes the next published table into the hero with one enquiry', async () => {
+    scheduleMock.loadPublicSchedule.mockResolvedValueOnce([
+      dateItem({ id: 'soon', title: 'Range Night', date: '2099-11-07', status: 'limited' }),
+      dateItem({ id: 'later', title: 'Brew Foundations', offeringId: 'brew101', date: '2099-12-31' }),
+    ]);
+
+    render(<App />);
+
+    const hero = await screen.findByRole('region', { name: 'The next table' });
+    expect(within(hero).getByRole('heading', { level: 2, name: 'Range Night' })).toBeInTheDocument();
+    expect(within(hero).getByText('Few seats left')).toBeInTheDocument();
+    expect(within(hero).getByText('BND 20, redeemable against beans · 8–12 people')).toBeInTheDocument();
+    expect(within(hero).getByRole('link', { name: 'Ask about this table' })).toHaveAttribute(
+      'href',
+      expect.stringContaining(encodeURIComponent('Ask about Range Night on Sat 7 Nov 2099')),
+    );
+    expect(within(hero).getByRole('link', { name: 'All dates' })).toHaveAttribute('href', '#dates');
+    // The hero carries the first table only; the rest stay in the list below it.
+    expect(within(hero).queryByText('Brew Foundations')).not.toBeInTheDocument();
+    // The card replaces the poster and is now the only primary action, so the duplicate
+    // "Explore the sessions" button must be gone.
+    expect(screen.queryByRole('figure')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Explore the sessions' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the brand poster and offers the interest list when no date is published', async () => {
+    scheduleMock.loadPublicSchedule.mockResolvedValueOnce([]);
+
+    render(<App />);
+
+    expect(await screen.findByText('No dates announced yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'The next table' })).not.toBeInTheDocument();
+    // With no date the emotional hero keeps its poster and its session CTA.
+    expect(screen.getByRole('figure', { name: /learning table/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Explore the sessions' })).toBeInTheDocument();
+    const list = screen.getByRole('link', { name: 'Join the interest list' });
+    expect(list).toHaveAttribute('href', expect.stringContaining('mailto:greymatter.cw@outlook.com'));
+    expect(list).toHaveAttribute(
+      'href',
+      expect.stringContaining(encodeURIComponent('Join the Werks Sessions interest list')),
     );
   });
 

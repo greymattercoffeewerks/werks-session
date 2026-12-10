@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { offerings } from './data/demo';
 import { sessionsEmail } from './lib/contact';
 import { navigate, usePathname } from './lib/router';
@@ -36,6 +36,24 @@ Thank you.`;
   return `mailto:${sessionsEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/**
+ * The interest list is an email, not a waiting list with a stored place: nothing is held,
+ * no account is created, and the address is only used to announce the next table.
+ */
+function interestListHref(): string {
+  const subject = 'Join the Werks Sessions interest list';
+  const body = `Hello Werks Sessions,
+
+Please write to me when the next table is announced.
+
+Name:
+Preferred contact:
+Which table I am curious about:
+
+Thank you.`;
+  return `mailto:${sessionsEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 function App() {
   const path = usePathname();
   const isHome = path === '/';
@@ -55,17 +73,57 @@ function App() {
   }, [isHome]);
   const [interestOffering, setInterestOffering] = useState<OfferingKind>('cupping');
   const course = offerings.find((item) => item.id === interestOffering)!;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const menuToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  // The small-screen menu is a disclosure: Escape and a press outside the header close it,
+  // and no focus trap is needed because it never covers the page.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      // The panel is hidden as it closes, so focus must come back to its control
+      // rather than being dropped on the body.
+      const focusIsInMenu = headerRef.current?.contains(document.activeElement) ?? false;
+      setMenuOpen(false);
+      if (focusIsInMenu) menuToggleRef.current?.focus();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [menuOpen]);
+
+  // A route change, including the browser back button, closes the menu.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [path]);
+
   const scrollToHomeSection = (sectionId: string) => {
+    setMenuOpen(false);
     navigate('/');
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     window.setTimeout(
-      () => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      () =>
+        document
+          .getElementById(sectionId)
+          ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' }),
       0,
     );
   };
 
+  const upcoming = schedule === undefined ? undefined : upcomingItems(schedule);
+  const nextTable = upcoming?.[0];
+
   return (
     <div className="app-shell">
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <a
           className="wordmark"
           href="/"
@@ -73,12 +131,13 @@ function App() {
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
             event.preventDefault();
+            setMenuOpen(false);
             navigate('/');
           }}
         >
           <img src="/grey-matter-design-system/assets/logo-lockup.png" alt="" />
         </a>
-        <nav aria-label="Primary navigation">
+        <nav className={menuOpen ? 'primary-nav open' : 'primary-nav'} id="primary-nav" aria-label="Primary navigation">
           <a
             className={isHome ? 'active' : ''}
             href="/"
@@ -86,6 +145,7 @@ function App() {
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
               event.preventDefault();
+              setMenuOpen(false);
               navigate('/');
             }}
           >
@@ -99,16 +159,30 @@ function App() {
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
               event.preventDefault();
+              setMenuOpen(false);
               navigate('/access');
             }}
           >
             Learner access
           </a>
         </nav>
+        <button
+          className="nav-toggle"
+          ref={menuToggleRef}
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="primary-nav"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className="nav-toggle-bar" aria-hidden="true" />
+          <span className="nav-toggle-bar" aria-hidden="true" />
+        </button>
       </header>
 
       {isHome && (
         <Home
+          nextTable={nextTable}
           onAbout={() => scrollToHomeSection('about')}
           onInterest={(offering) => {
             setInterestOffering(offering);
@@ -124,7 +198,7 @@ function App() {
         </AccessBoundary>
       )}
 
-      {isHome && <UpcomingDates items={schedule} />}
+      {isHome && <UpcomingDates items={upcoming} />}
 
       {isHome && (
         <section id="interest" className="interest-section" aria-labelledby="interest-heading">
@@ -135,6 +209,27 @@ function App() {
               Choose a session and send us a short email. We will reply personally to discuss the right table, a
               possible date, and the next step.
             </p>
+            <ol className="enquiry-steps">
+              <li>
+                <div>
+                  <strong>We read it.</strong>
+                  <p>Your email reaches the person who runs that table.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>We confirm the details.</strong>
+                  <p>Date, price, and whether there is a seat — in plain words.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Then you decide.</strong>
+                  <p>We tell you how to pay and confirm the place in writing. Nothing is held before that.</p>
+                </div>
+              </li>
+            </ol>
+            <p className="enquiry-note">Run by Grey Matter Coffee Werks in Brunei. Tables are small on purpose.</p>
           </div>
           <div className="interest-form">
             <label>
@@ -171,7 +266,6 @@ function UpcomingDates({ items }: { items: ScheduleItem[] | undefined }) {
   if (items === undefined) {
     return null;
   }
-  const upcoming = upcomingItems(items);
   return (
     <section id="dates" className="dates-section" aria-labelledby="dates-heading">
       <div className="section-heading">
@@ -181,13 +275,21 @@ function UpcomingDates({ items }: { items: ScheduleItem[] | undefined }) {
         </div>
         <p>Dates are a guide until we confirm by email. Ask and we will tell you first.</p>
       </div>
-      {upcoming.length === 0 ? (
-        <p className="dates-empty">
-          No dates announced yet. Ask about a session and we will tell you when the next table is set.
-        </p>
+      {items.length === 0 ? (
+        <div className="dates-empty">
+          <p className="dates-empty-lead">No dates announced yet.</p>
+          <p>Tables are set by hand and published here. Nothing is open to book before a date appears.</p>
+          <p>
+            Ask to be told first and we will write to you when the next table is ready. Asking holds nothing — no
+            account, no payment, no reservation.
+          </p>
+          <a className="button secondary" href={interestListHref()}>
+            Join the interest list
+          </a>
+        </div>
       ) : (
         <ol className="dates-list">
-          {upcoming.map((item) => {
+          {items.map((item) => {
             const parts = scheduleDateParts(item.date);
             const offering = offerings.find((entry) => entry.id === item.offeringId);
             const details = [item.time, item.venue].filter(Boolean).join(' · ');
@@ -228,7 +330,75 @@ function UpcomingDates({ items }: { items: ScheduleItem[] | undefined }) {
   );
 }
 
-function Home({ onInterest, onAbout }: { onInterest: (offering: OfferingKind) => void; onAbout: () => void }) {
+/**
+ * The hero's conversion element when a date is published: one table, its status, its
+ * details, and a single enquiry. It replaces the brand poster only while dates exist.
+ */
+function NextTableCard({ item }: { item: ScheduleItem }) {
+  const parts = scheduleDateParts(item.date);
+  const offering = offerings.find((entry) => entry.id === item.offeringId);
+  const details = [item.time, item.venue].filter(Boolean).join(' · ');
+  const facts = [offering?.price, offering?.capacity].filter(Boolean).join(' · ');
+  return (
+    <section className="hero-next" aria-label="The next table">
+      <div className="hero-next-top">
+        <p className="eyebrow">The next table</p>
+        <span className={`date-status date-status-${item.status}`}>{scheduleStatusLabels[item.status]}</span>
+      </div>
+      <div className="hero-next-body">
+        <time className="hero-next-when" dateTime={item.date || undefined}>
+          <strong>{parts ? parts.day : 'TBC'}</strong>
+          <span>{parts ? `${parts.weekday} · ${parts.month}` : 'Date to be confirmed'}</span>
+        </time>
+        <div className="hero-next-main">
+          <h2 className="hero-next-title">{item.title}</h2>
+          {offering && <p className="eyebrow">{offering.title}</p>}
+          {details && <p className="hero-next-meta">{details}</p>}
+          {facts && <p className="hero-next-meta">{facts}</p>}
+        </div>
+      </div>
+      {item.note && <p className="hero-next-note">{item.note}</p>}
+      <div className="hero-next-actions">
+        <a className="button primary" href={scheduleEnquiryHref(item)}>
+          Ask about this table
+        </a>
+        <a className="hero-link" href="#dates">
+          All dates
+        </a>
+      </div>
+      <p className="hero-next-fine">Opens your email app. Nothing is held until we confirm in writing.</p>
+    </section>
+  );
+}
+
+function HeroPoster() {
+  return (
+    <figure className="hero-visual" aria-label="Grey Matter Coffee Werks learning table">
+      <img className="hero-botanical" src="/grey-matter-design-system/assets/botanical-linework-cream.png" alt="" />
+      <div className="hero-visual-copy">
+        <img src="/grey-matter-design-system/assets/logo-mark-white.png" alt="" />
+        <p>
+          Small tables.
+          <br />
+          Real tools.
+          <br />
+          Room to notice.
+        </p>
+      </div>
+      <figcaption>“Preference is real and it’s yours.”</figcaption>
+    </figure>
+  );
+}
+
+function Home({
+  nextTable,
+  onInterest,
+  onAbout,
+}: {
+  nextTable?: ScheduleItem;
+  onInterest: (offering: OfferingKind) => void;
+  onAbout: () => void;
+}) {
   return (
     <main>
       <section className="hero">
@@ -246,28 +416,35 @@ function Home({ onInterest, onAbout }: { onInterest: (offering: OfferingKind) =>
             what the cup is telling them.
           </p>
           <div className="hero-actions">
-            <button className="button primary" onClick={() => onInterest('cupping')}>
-              Explore the sessions
-            </button>
+            {!nextTable && (
+              <button className="button primary" onClick={() => onInterest('cupping')}>
+                Explore the sessions
+              </button>
+            )}
             <button className="hero-link" onClick={onAbout}>
               How Werks Sessions works
             </button>
           </div>
         </div>
-        <figure className="hero-visual" aria-label="Grey Matter Coffee Werks learning table">
-          <img className="hero-botanical" src="/grey-matter-design-system/assets/botanical-linework-cream.png" alt="" />
-          <div className="hero-visual-copy">
-            <img src="/grey-matter-design-system/assets/logo-mark-white.png" alt="" />
-            <p>
-              Small tables.
-              <br />
-              Real tools.
-              <br />
-              Room to notice.
-            </p>
+        {nextTable ? <NextTableCard item={nextTable} /> : <HeroPoster />}
+      </section>
+      <section className="trust-strip" aria-label="What to expect">
+        <dl className="trust-grid">
+          <div>
+            <dt>Small on purpose</dt>
+            <dd>
+              Two to twelve people, depending on the table. Everyone tastes every cup; nobody watches from the back.
+            </dd>
           </div>
-          <figcaption>“Preference is real and it’s yours.”</figcaption>
-        </figure>
+          <div>
+            <dt>A person answers</dt>
+            <dd>Your email is read and answered by a person, not an automated form.</dd>
+          </div>
+          <div>
+            <dt>Nothing to bring</dt>
+            <dd>Beans, kit and notes stay with us. Come as you are, curious or sceptical.</dd>
+          </div>
+        </dl>
       </section>
       <section id="about" className="about" aria-labelledby="about-heading">
         <div className="about-statement">
@@ -309,13 +486,20 @@ function Home({ onInterest, onAbout }: { onInterest: (offering: OfferingKind) =>
             <p className="section-marker">Current sessions</p>
             <h2 id="sessions-heading">Choose a place to begin.</h2>
           </div>
-          <p>Start with a tasting table, or go deeper with a practical manual-brew session.</p>
+          <p>Each card says who it is built for. If you are new to this, start with a tasting table.</p>
         </div>
         <div className="offering-grid">
           {offerings.map((offering) => (
-            <article className="offering-card" key={offering.id}>
-              <p className="eyebrow">{offering.eyebrow}</p>
+            <article
+              className={offering.entryPoint ? 'offering-card offering-entry' : 'offering-card'}
+              key={offering.id}
+            >
+              <div className="offering-top">
+                <p className="eyebrow">{offering.eyebrow}</p>
+                {offering.entryPoint && <span className="offering-entry-badge">Start here</span>}
+              </div>
               <h3>{offering.title}</h3>
+              <p className="offering-audience">{offering.audience}</p>
               <p>{offering.description}</p>
               <dl>
                 <div>

@@ -23,6 +23,10 @@ export interface Offering {
   id: OfferingKind;
   title: string;
   eyebrow: string;
+  /** Who the table is built for, in one line. Keeps the three offers from reading as one product. */
+  audience: string;
+  /** The one table a newcomer should start with, marked in the offer grid. */
+  entryPoint?: boolean;
   description: string;
   format: string;
   price: string;
